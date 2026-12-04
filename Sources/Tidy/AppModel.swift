@@ -9,6 +9,9 @@ final class AppModel {
     var hint: String?
     var phase = Phase.scanning
     var plan: [PlannedMove] = []
+    /// Files the user unticked; they stay where they are. Cleared with every new plan.
+    var skipped: Set<URL> = []
+    var chosen: [PlannedMove] { plan.filter { !skipped.contains($0.source) } }
     var runs = 0
     var lastRun: Date?
     var inPlace = UserDefaults.standard.bool(forKey: "sortInPlace") {
@@ -28,6 +31,7 @@ final class AppModel {
         scan?.cancel()
         reloadHistory()
         plan = []
+        skipped = []
         phase = result.map(Phase.done) ?? .scanning
         if result != nil { return }
         // Sorting in place changes no files, so it needs no plan and is safe anywhere.
@@ -44,14 +48,21 @@ final class AppModel {
         }
     }
 
+    func include(_ moves: [PlannedMove], _ on: Bool) {
+        let sources = moves.map(\.source)
+        if on { skipped.subtract(sources) } else { skipped.formUnion(sources) }
+    }
+
     func reloadHistory() { (runs, lastRun) = mover.history(of: folder) }
 
     func organize() {
         if inPlace { return sort() }
-        guard phase == .ready, !plan.isEmpty else { return }
+        let moves = chosen
+        guard phase == .ready, !moves.isEmpty else { return }
+        let left = plan.count - moves.count
         do {
-            let result = try mover.apply(plan)
-            rescan(then: summary("Moved", result))
+            let result = try mover.apply(moves)
+            rescan(then: summary("Moved", result) + (left > 0 ? ", left \(left) unticked" : ""))
         } catch {
             phase = .refused("Couldn't read or save the history, so nothing was moved.")
         }

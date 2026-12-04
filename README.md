@@ -64,7 +64,7 @@ If a compressed copy wouldn't be smaller, it is thrown away and you're told so. 
 
 Press **⌥⌘O** to open the organizer on the front Finder folder (Desktop if there is none). Choose your move:
 
-- **Into folders:** see what goes where, then file it: Projects, Images, Videos, Audio, Docs, Code, Archives, Installers, Misc.
+- **Into folders:** see every file in its drawer, untick any you want left where they are, then file the rest: Projects, Images, Videos, Audio, Docs, Code, Archives, Installers, Misc.
 - **Sort in place:** Finder lines the icons up by kind, then name, like right-click › Clean Up By › Kind. List and column views switch to icons. Undo puts every icon back. No file is renamed or moved.
 - **Duplicates:** byte-identical files with the same extension are set aside in `_Duplicates`, never deleted. The organizer keeps one, preferring a name that doesn't look like a copy, then the oldest.
 
@@ -135,7 +135,7 @@ After pulling changes, run `./build.sh` again, then quit and reopen Tidy. A runn
 
 ## ◢ NEXT UP
 
-Planned, **not built yet**: previewing and skipping files, custom rules and ignore lists, side-by-side duplicate review, folder watching, a command line and a searchable-PDF slice that adds a hidden text layer to scans.
+Planned, **not built yet**: custom rules and ignore lists, side-by-side duplicate review, folder watching, a command line and a searchable-PDF slice that adds a hidden text layer to scans.
 
 ## ◢ JOIN THE CREW
 

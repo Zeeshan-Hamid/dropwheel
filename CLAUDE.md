@@ -40,7 +40,7 @@ Two targets: `TidyCore` (library, all logic, tested) and `Tidy` (AppKit/SwiftUI 
 **Tidy (app)**
 - `App.swift` (`AppDelegate`, custom `main`) — status item, popover hosting `PopoverView`, ⌥⌘O Carbon hotkey, `IconDropView` on the menu-bar button (drop = organize).
 - `DropController` — a global `.leftMouseDragged` monitor watches the drag pasteboard's `changeCount`; when files appear it shows a non-activating `NSPanel` at the top-right of the screen (deliberately not bottom-right, to avoid hot corners) hosting `WheelView`. Drop on a slice → `Converter.perform`, on the center → `Planner.planDrop` + `Mover`.
-- `AppModel` — popover state machine (`Phase`), scans on a detached task, "sort in place" mode that only changes Finder's view (state recorded in the journal *before* sorting so it's reversible).
+- `AppModel` — popover state machine (`Phase`), scans on a detached task, `skipped` files the user unticked (only `chosen` is applied; cleared on rescan), "sort in place" mode that only changes Finder's view (state recorded in the journal *before* sorting so it's reversible).
 - `FinderBridge` — AppleScript to Finder: front window folder, read/restore view state, sort by kind with `clean up … by kind`. Open windows ignore scripted arrangement and sort-column changes (macOS 26) but redraw when icons move, so sorting and restoring move icons.
 
 ## Conventions

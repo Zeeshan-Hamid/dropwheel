@@ -159,3 +159,30 @@ func categories(_ plan: [PlannedMove]) -> [String: Bucket] {
     #expect(try drop("plain") == [])
     #expect(throws: Refusal.self) { try drop("repo/c.png") }
 }
+
+/// Unticked files in the organizer: only the chosen part of a plan moves, the rest stays put,
+/// a rescan offers the skipped files again, and undo restores the folder exactly.
+@Test func partialPlanMovesOnlyChosen() throws {
+    let root = try tempDir(), state = try tempDir()
+    defer { try? fm.removeItem(at: root); try? fm.removeItem(at: state) }
+    for (path, content) in [("photo.png", "p"), ("shot.png", "s"), ("paper.pdf", "d"), ("a.txt", "same"), ("a copy.txt", "same")] {
+        try write(root, path, content)
+    }
+    let before = tree(root)
+    let plan = try Planner.plan(root)
+    let skipped: Set<String> = ["shot.png", "a.txt"]  // a duplicate's kept original may be skipped too
+    let chosen = plan.filter { !skipped.contains($0.source.lastPathComponent) }
+    #expect(chosen.count == plan.count - 2)
+
+    let mover = Mover(journal: state.appendingPathComponent("j.json"))
+    let result = try mover.apply(chosen)
+    #expect(result.moved == chosen.count && result.failed.isEmpty)
+    let after = tree(root)
+    #expect(after["shot.png"] == "s" && after["a.txt"] == "same")          // skipped: untouched
+    #expect(after["Images/photo.png"] == "p" && after["Docs/paper.pdf"] == "d")
+    #expect(after["_Duplicates/a copy.txt"] == "same")                      // nothing deleted
+    #expect(Set(try Planner.plan(root).map(\.source.lastPathComponent)) == skipped)
+
+    try mover.undo(in: root)
+    #expect(tree(root) == before)
+}

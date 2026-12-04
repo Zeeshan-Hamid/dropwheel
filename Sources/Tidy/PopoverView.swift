@@ -20,7 +20,7 @@ struct PopoverView: View {
         VStack(alignment: .leading, spacing: 0) {
             header.padding(.horizontal, 20).padding(.top, 18)
             tabs.padding(.horizontal, 20).padding(.top, 12)
-            Cabinet(counts: groups.map(\.moves.count), open: groups.firstIndex { $0.bucket == selected }, pull: pull, palette: palette)
+            Cabinet(counts: groups.map { group in group.moves.filter { !model.skipped.contains($0.source) }.count }, open: groups.firstIndex { $0.bucket == selected }, pull: pull, palette: palette)
                 .frame(height: groups.isEmpty ? 150 : 220)
                 .padding(.horizontal, 20).padding(.vertical, 6)
             content.padding(.horizontal, 20)
@@ -56,8 +56,8 @@ struct PopoverView: View {
                 }
                 Spacer()
                 if !model.inPlace {
-                    Text("\(model.plan.count)").font(.hud(38, .heavy)).monospacedDigit()
-                        .accessibilityLabel("\(model.plan.count) loose items")
+                    Text("\(model.chosen.count)").font(.hud(38, .heavy)).monospacedDigit()
+                        .accessibilityLabel("\(model.chosen.count) items to move")
                 }
                 Button { model.refresh() } label: { Image(systemName: "arrow.clockwise") }
                     .buttonStyle(.plain).foregroundStyle(palette.secondary).padding(.bottom, 8)
@@ -105,6 +105,7 @@ struct PopoverView: View {
 
     private func row(_ bucket: Bucket, _ moves: [PlannedMove]) -> some View {
         let on = selected == bucket
+        let kept = moves.filter { !model.skipped.contains($0.source) }.count
         return VStack(alignment: .leading, spacing: 0) {
             Rectangle().fill(palette.hairline).frame(height: 1)
             Button { select(bucket) } label: {
@@ -112,27 +113,51 @@ struct PopoverView: View {
                     Rectangle().fill(on ? palette.accent : .clear).frame(width: 3, height: 14)
                     Text(bucket.title.uppercased()).font(.hud(15, on ? .heavy : .semibold)).tracking(0.8)
                     Spacer()
-                    Text("×\(moves.count)").font(.hud(16, .heavy)).monospacedDigit().foregroundStyle(on ? palette.ink : palette.secondary)
+                    Text(kept == moves.count ? "×\(kept)" : "\(kept)/\(moves.count)")
+                        .font(.hud(16, .heavy)).monospacedDigit().foregroundStyle(on ? palette.ink : palette.secondary)
                 }
                 .frame(height: 27)
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(bucket.title), \(moves.count) items")
-            if on {
-                let names = moves.prefix(3).map(\.source.lastPathComponent).joined(separator: ", ")
-                Text(moves.count > 3 ? "\(names) and \(moves.count - 3) more" : names)
-                    .font(.system(size: 11)).foregroundStyle(palette.secondary)
-                    .lineLimit(2).truncationMode(.middle)
-                    .padding(.leading, 13).padding(.bottom, 7)
-            }
+            .accessibilityLabel("\(bucket.title), \(kept) of \(moves.count) items")
+            if on { files(moves, kept: kept).padding(.leading, 13).padding(.bottom, 7) }
         }
     }
+
+    /// Every file in the open drawer, ticked to move; untick to leave it where it is.
+    private func files(_ moves: [PlannedMove], kept: Int) -> some View {
+        let all = kept == moves.count
+        return VStack(alignment: .leading, spacing: 2) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(moves, id: \.source) { move in
+                        Toggle(isOn: Binding(get: { !model.skipped.contains(move.source) }, set: { model.include([move], $0) })) {
+                            Text(move.source.lastPathComponent).lineLimit(1).truncationMode(.middle)
+                                .foregroundStyle(model.skipped.contains(move.source) ? palette.secondary : palette.ink)
+                        }
+                        .toggleStyle(.checkbox)
+                        .frame(height: Self.fileRow)
+                        .help(move.source.path)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(height: min(Double(moves.count), 6.5) * Self.fileRow)
+            .scrollIndicators(moves.count > 6 ? .visible : .hidden)
+            Button(all ? "Skip all" : "Include all") { model.include(moves, !all) }
+                .buttonStyle(.plain).foregroundStyle(palette.secondary)
+        }
+        .font(.system(size: 11))
+        .tint(palette.accent)
+    }
+
+    private static let fileRow = 20.0
 
     private func banner(_ text: String) -> some View {
         let undone = text.hasPrefix("Restored"), failed = text.contains("Couldn't") || text.contains("didn't")
         return VStack(spacing: 2) {
-            Text(failed ? "NOT DONE" : undone ? "REWOUND" : model.inPlace ? "SORTED" : "FOLDER CLEARED")
+            Text(failed ? "NOT DONE" : undone ? "REWOUND" : model.inPlace ? "SORTED" : text.contains("unticked") ? "FILED" : "FOLDER CLEARED")
                 .font(.hud(38, .heavy)).italic().foregroundStyle(palette.sunset)
             Text(text).font(.hud(15, .semibold)).multilineTextAlignment(.center)
         }
@@ -151,8 +176,9 @@ struct PopoverView: View {
     }
 
     private var footer: some View {
-        let ready = model.inPlace ? model.phase == .ready : !model.plan.isEmpty
-        let title = model.inPlace ? "Sort by kind" : model.plan.isEmpty ? "Organize" : "Organize \(model.plan.count) item\(model.plan.count == 1 ? "" : "s")"
+        let count = model.chosen.count
+        let ready = model.inPlace ? model.phase == .ready : count > 0
+        let title = model.inPlace ? "Sort by kind" : count == 0 ? "Organize" : "Organize \(count) item\(count == 1 ? "" : "s")"
         return VStack(spacing: 12) {
             Button { model.organize() } label: {
                 Text(title.uppercased())
