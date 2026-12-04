@@ -103,33 +103,33 @@ enum FinderBridge {
         return ViewState(view: head[0], arrangement: head[1], column: head[2], positions: positions)
     }
 
-    /// Kind, then name: icon view is arranged by kind, any other view becomes a list sorted by kind.
+    /// Kind, then name, like right-click › Clean Up By › Kind. Other views switch to icons; undo switches back.
     @MainActor static func sortByKind(_ folder: URL) throws {
+        // An open window ignores scripted arrangement and sort-column changes (macOS 26), so move the icons instead.
         _ = try inWindow(of: folder, """
-        if current view of w is icon view then
-            set arrangement of icon view options of w to arranged by kind
-        else
-            set current view of w to list view
-            set sort column of list view options of w to column id kind column of list view options of w
-        end if
+        set current view of w to icon view
+        set arrangement of icon view options of w to not arranged
+        clean up w by kind
         """)
     }
 
     @MainActor static func restore(_ state: ViewState, of folder: URL) throws {
         var body = ""
-        if arrangements.indices.contains(state.arrangement) {
-            body += "try\nset arrangement of icon view options of w to \(arrangements[state.arrangement])\nend try\n"
-        }
         if columns.indices.contains(state.column - 1) {
             body += "set current view of w to list view\ntry\nset l to list view options of w\nset sort column of l to column id \(columns[state.column - 1]) of l\nend try\n"
         }
         if views.indices.contains(state.view - 1) { body += "set current view of w to \(views[state.view - 1])\n" }
-        // Hand-placed icons go back where they were.
-        if state.view == 1 && state.arrangement <= 1 {
+        // Every icon goes back where it was shown: moving icons redraws an open window, changing the arrangement doesn't.
+        if state.view == 1 {
+            body += "try\nset arrangement of icon view options of w to not arranged\nend try\n"
             for (name, p) in state.positions where p.count == 2 {
                 let safe = name.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
                 body += "try\nset position of item \"\(safe)\" of f to {\(p[0]), \(p[1])}\nend try\n"
             }
+        }
+        // Last, so a folder that was kept arranged stays arranged for files added later.
+        if arrangements.indices.contains(state.arrangement) {
+            body += "try\nset arrangement of icon view options of w to \(arrangements[state.arrangement])\nend try\n"
         }
         _ = try inWindow(of: folder, body)
     }
