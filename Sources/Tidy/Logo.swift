@@ -1,6 +1,6 @@
 import AppKit
 
-/// The Tidy mark: a file in a frosted-glass folder on a sunset tile. Drawn in a 100×100 box.
+/// The Tidy mark: a file in a frosted-glass folder on a graphite tile with an amber folder. Drawn in a 100×100 box.
 /// The app icon (Resources/Tidy.icns) is rendered from this same drawing.
 enum Logo {
     static func menuBarIcon() -> NSImage {
@@ -51,12 +51,12 @@ enum Logo {
         }
 
         paint(NSBezierPath(roundedRect: NSRect(x: 0, y: 0, width: 100, height: 100), xRadius: 23, yRadius: 23),
-              [c(0xff9a4f), c(0xe8307d)], P(15, 100), P(85, 0))
+              [c(0x3a3d45), c(0x121317)], P(15, 100), P(85, 0))
         paint(rounded([P(18, 24), P(18, 78), P(43, 78), P(50, 69), P(78, 69), P(78, 24)], 7),
-              [c(0x6b2bd9), c(0x3d1488)], P(18, 78), P(78, 24), shadow: 6)
-        paint(rounded([P(25, 35), P(27, 66), P(72, 62), P(70, 32)], 4), [c(0xffffff), c(0xffe3ee)], P(26, 66), P(70, 32), shadow: 3)
+              [c(0xffb62e), c(0xe07a0c)], P(18, 78), P(78, 24), shadow: 6)
+        paint(rounded([P(25, 35), P(27, 66), P(72, 62), P(70, 32)], 4), [c(0xffffff), c(0xfff3dc)], P(26, 66), P(70, 32), shadow: 3)
         paint(rounded([P(14, 20), P(22, 55), P(88, 55), P(80, 20)], 8), [c(0xffffff, 0.8), c(0xffffff, 0.36)], P(24, 55), P(80, 20), shadow: 6)
         paint(NSBezierPath(roundedRect: NSRect(x: 40, y: 35, width: 24, height: 6), xRadius: 3, yRadius: 3),
-              [c(0xe8307d), c(0x7a4de8)], P(40, 38), P(64, 38))
+              [c(0xffa31a), c(0xff6a2b)], P(40, 38), P(64, 38))
     }
 }
