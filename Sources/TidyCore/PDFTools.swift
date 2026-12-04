@@ -49,6 +49,24 @@ enum PDFTools {
         return output
     }
 
+    /// Saves a copy with every page rotated another 90° clockwise.
+    static func rotate(_ source: URL) throws -> URL {
+        let output = source.deletingLastPathComponent()
+            .appendingPathComponent("\(source.deletingPathExtension().lastPathComponent) rotated.pdf").unused
+        do {
+            let document = try open(source)
+            for index in 0..<document.pageCount {
+                guard let page = document.page(at: index) else { throw unreadable(source) }
+                page.rotation = (page.rotation + 90 + 360) % 360
+            }
+            guard document.write(to: output) else { throw Converter.Failure("Couldn't write the PDF") }
+        } catch {
+            try? FileManager.default.removeItem(at: output)
+            throw error
+        }
+        return output
+    }
+
     private static func open(_ source: URL) throws -> PDFDocument {
         guard let doc = PDFDocument(url: source), !doc.isLocked else { throw unreadable(source) }
         return doc

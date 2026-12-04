@@ -15,6 +15,7 @@ struct ItemArt: View {
             switch action {
             case .combine: merged(&pen)
             case .compress: squeezed(&pen)
+            case .rotate: rotated(&pen)
             case .convert(let format): draw(format, &pen)
             }
         }
@@ -154,5 +155,24 @@ struct ItemArt: View {
         p.box(-16, -16, -7, 32, 32, 3)
         p.box(-2, -2, -4, 4, 4, 10, top: p.palette.accent)
         p.box(-9, -2, 6, 18, 4, 2, top: p.palette.accent)
+    }
+
+    /// A report beneath a clockwise circular arrow.
+    private func rotated(_ p: inout Pen) {
+        bound(&p)
+        let startAngle = 0.25
+        let endAngle = 5.55
+        let points = (0...18).map { i in
+            let angle = startAngle + (endAngle - startAngle) * Double(i) / 18
+            return p.iso(12 * cos(angle), 12 * sin(angle), 8)
+        }
+        for i in 0..<(points.count - 1) {
+            p.line(points[i], points[i + 1], p.palette.accent, 1.6)
+        }
+        let end = points[points.count - 1]
+        for radius in [8.0, 16.0] {
+            let wing = p.iso(radius * cos(endAngle - 0.38), radius * sin(endAngle - 0.38), 8)
+            p.line(end, wing, p.palette.accent, 1.6)
+        }
     }
 }

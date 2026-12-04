@@ -32,16 +32,16 @@ private func noisePDF(_ url: URL) throws {
 }
 
 @Test func actionsTable() {
-    #expect(Converter.actions(for: [u("a.png")]).filter { $0 == .combine || $0 == .compress }.isEmpty)
+    #expect(Converter.actions(for: [u("a.png")]).filter { $0 == .combine || $0 == .compress || $0 == .rotate }.isEmpty)
     let two = Converter.actions(for: [u("a.png"), u("b.png")])
-    #expect(two.contains(.combine) && !two.contains(.compress))
-    #expect(Converter.actions(for: [u("a.png"), u("b.pdf")]).filter { $0 == .combine || $0 == .compress } == [.combine])
+    #expect(two.contains(.combine) && !two.contains(.compress) && !two.contains(.rotate))
+    #expect(Converter.actions(for: [u("a.png"), u("b.pdf")]).filter { $0 == .combine || $0 == .compress || $0 == .rotate } == [.combine])
     let one = Converter.actions(for: [u("a.pdf")])
-    #expect(one.contains(.compress) && !one.contains(.combine))
+    #expect(one.contains(.compress) && one.contains(.rotate) && !one.contains(.combine))
     let pdfs = Converter.actions(for: [u("a.pdf"), u("b.pdf")])
-    #expect(pdfs.contains(.combine) && pdfs.contains(.compress))
+    #expect(pdfs.contains(.combine) && pdfs.contains(.compress) && pdfs.contains(.rotate))
     let mixed = Converter.actions(for: [u("a.pdf"), u("b.txt")])
-    #expect(!mixed.contains(.combine) && !mixed.contains(.compress))
+    #expect(!mixed.contains(.combine) && !mixed.contains(.compress) && !mixed.contains(.rotate))
     let files = [u("a.png"), u("b.jpg")]
     #expect(Converter.actions(for: files).compactMap { if case .convert(let f) = $0 { f } else { nil } } == Converter.targets(for: files))
 }
@@ -101,6 +101,42 @@ private func noisePDF(_ url: URL) throws {
     let count = try fm.contentsOfDirectory(atPath: dir.path).count
     #expect(throws: (any Error).self) { try PDFTools.compress(pdf) }
     #expect(try fm.contentsOfDirectory(atPath: dir.path).count == count)
+}
+
+@Test func rotateTurnsEveryPageAndLeavesOriginalAlone() throws {
+    let dir = try tempDir()
+    defer { try? fm.removeItem(at: dir) }
+    let source = dir.appendingPathComponent("deck.pdf")
+    try makePDF(source, sizes: [
+        CGSize(width: 100, height: 140),
+        CGSize(width: 200, height: 120),
+        CGSize(width: 120, height: 180),
+    ])
+    let before = try Data(contentsOf: source)
+
+    let output = try PDFTools.rotate(source)
+    #expect(output.lastPathComponent == "deck rotated.pdf")
+    let document = try #require(PDFDocument(url: output))
+    #expect(document.pageCount == 3)
+    for index in 0..<document.pageCount {
+        #expect(document.page(at: index)?.rotation == 90)
+    }
+    #expect(PDFDocument(url: source)?.page(at: 0)?.rotation == 0)
+    #expect(try Data(contentsOf: source) == before)
+
+    let second = try PDFTools.rotate(source)
+    #expect(second.lastPathComponent == "deck rotated (1).pdf")
+}
+
+@Test func rotateDamagedPDFLeavesNoPartialOutput() throws {
+    let dir = try tempDir()
+    defer { try? fm.removeItem(at: dir) }
+    let source = dir.appendingPathComponent("broken.pdf")
+    try Data("not a pdf".utf8).write(to: source)
+    let before = try fm.contentsOfDirectory(atPath: dir.path)
+
+    #expect(throws: (any Error).self) { try PDFTools.rotate(source) }
+    #expect(try fm.contentsOfDirectory(atPath: dir.path) == before)
 }
 
 @MainActor @Test func performCarriesOn() async throws {
