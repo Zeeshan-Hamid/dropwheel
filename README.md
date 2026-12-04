@@ -13,7 +13,10 @@
 <p align="center">Clear the mess. Convert on the fly. Rewind when you want.<br>
 A macOS menu-bar app, built as <b>Tidy.app</b>.</p>
 
-<p align="center"><img src="docs/wheel.gif" alt="The drop wheel in action" width="420"></p>
+<p align="center">
+  <img src="docs/wheel.gif" alt="The drop wheel in action" height="480">
+  <img src="docs/organizer.gif" alt="The organizer filing a folder into drawers" height="480">
+</p>
 
 ## ◢ DRAG. AIM. DROP.
 
@@ -60,8 +63,6 @@ Extra slices that show up when they fit what you're dragging. Each one writes a 
 If a compressed copy wouldn't be smaller, it is thrown away and you're told so. A locked PDF stops a merge and nothing is left behind.
 
 ## ◢ CLEAN SWEEP
-
-<p align="center"><img src="docs/organizer.gif" alt="The organizer drawers" width="360"></p>
 
 Press **⌥⌘O** to open the organizer on the front Finder folder (Desktop if there is none). Choose your move:
 
