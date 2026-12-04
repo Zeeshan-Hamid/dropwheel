@@ -106,6 +106,23 @@ func categories(_ plan: [PlannedMove]) -> [String: Bucket] {
     #expect(log.contains("moved") && log.contains("restored") && log.contains("sorted") && log.contains("unsorted"))
 }
 
+@Test func undoAllPreflightsFinderSortBeforeRestoringAnyBatch() throws {
+    let root = try tempDir(), state = try tempDir()
+    defer { try? fm.removeItem(at: root); try? fm.removeItem(at: state) }
+    let mover = Mover(journal: state.appendingPathComponent("j.json"))
+    let view = ViewState(view: 2, arrangement: 0, column: 1, positions: [:])
+    try mover.record(view, of: root)
+    try write(root, "first.png", "first")
+    try mover.apply(try Planner.plan(root))
+    let before = tree(root)
+
+    #expect(throws: UndoError.finderSortRequiresApp) {
+        try mover.undo(in: root, all: true)
+    }
+    #expect(tree(root) == before)
+    #expect(mover.history(of: root).runs == 2)
+}
+
 @Test func damagedJournalIsNeverOverwritten() throws {
     let root = try tempDir()
     defer { try? fm.removeItem(at: root) }

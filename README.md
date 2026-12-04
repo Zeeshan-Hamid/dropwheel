@@ -86,6 +86,20 @@ Every run is remembered per folder.
 - **Restore original** reverses every recorded run in that folder, including Finder re-sorts.
 - **Log** opens a plain-text trail. It lives with the undo journal in `~/Library/Application Support/Tidy/`.
 
+## ◢ TIDY FROM THE COMMAND LINE
+
+From a source checkout, use SwiftPM to preview or organize a folder:
+
+```sh
+swift run tidy plan ~/Downloads
+swift run tidy apply ~/Downloads
+swift run tidy apply ~/Downloads --yes
+swift run tidy undo ~/Downloads
+swift run tidy undo ~/Downloads --all
+```
+
+`apply` shows the planned moves and asks for confirmation (`y` to continue; anything else cancels without moving files). Pass `--yes` to skip the prompt. Moves use the same journal as the app, so either one can undo them. If an undo includes a Finder sort-in-place action, the CLI stops before changing files; undo that history from the Tidy app.
+
 ## ◢ DEPLOY
 
 **You need:** an Apple Silicon Mac, **macOS 26**, **Xcode 26** and up-to-date Command Line Tools. The app is built on your own Mac and is currently named **Tidy.app**.
@@ -136,7 +150,7 @@ After pulling changes, run `./build.sh` again, then quit and reopen Tidy. A runn
 
 ## ◢ NEXT UP
 
-Planned, **not built yet**: custom rules and ignore lists, side-by-side duplicate review, folder watching, a command line and a searchable-PDF slice that adds a hidden text layer to scans.
+Planned, **not built yet**: custom rules and ignore lists, side-by-side duplicate review, folder watching and a searchable-PDF slice that adds a hidden text layer to scans.
 
 ## ◢ JOIN THE CREW
 
