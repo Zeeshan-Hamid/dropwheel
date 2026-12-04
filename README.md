@@ -1,6 +1,7 @@
 <p align="center"><img src="docs/banner.svg" alt="Dropwheel: drag, aim, drop" width="100%"></p>
 
 <p align="center">
+  <a href="https://github.com/Zeeshan-Hamid/dropwheel/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Zeeshan-Hamid/dropwheel/ci.yml?style=for-the-badge&label=tests" alt="Tests"></a>
   <img src="https://img.shields.io/badge/macOS-26+-100e17?style=for-the-badge" alt="macOS 26+">
   <img src="https://img.shields.io/badge/Swift-6.2-7a4de8?style=for-the-badge" alt="Swift 6.2">
   <img src="https://img.shields.io/badge/undo-per_folder-e8457f?style=for-the-badge" alt="Per-folder undo">
@@ -139,7 +140,9 @@ Planned, **not built yet**: custom rules and ignore lists, side-by-side duplicat
 
 ## ◢ JOIN THE CREW
 
-Issues and pull requests welcome. Run `swift test` first.
+Issues and pull requests welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), then pick a [good first issue](https://github.com/Zeeshan-Hamid/dropwheel/labels/good%20first%20issue). Questions go in [Discussions](https://github.com/Zeeshan-Hamid/dropwheel/discussions).
+
+If Dropwheel saves you a cleanup, a ⭐ helps other Mac users find it.
 
 ---
 
