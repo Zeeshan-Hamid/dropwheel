@@ -59,6 +59,7 @@ Extra slices that show up when they fit what you're dragging. Each one writes a 
 |---|---|---|
 | **MERGE** | Two or more PDFs and/or images, in any mix | One PDF, `<first name> combined.pdf`, pages in file-name order (`scan 2` before `scan 10`) |
 | **SHRINK** | One or more PDFs | A smaller copy of each, `<name> compressed.pdf`, with images saved as screen-resolution JPEG |
+| **ROTATE** | One or more PDFs | `<name> rotated.pdf`, with every page turned 90° clockwise |
 
 If a compressed copy wouldn't be smaller, it is thrown away and you're told so. A locked PDF stops a merge and nothing is left behind.
 

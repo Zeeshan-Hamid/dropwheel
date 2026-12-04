@@ -26,6 +26,7 @@ extension DropAction {
         case .convert(let format): format.family
         case .combine: "Into one PDF"
         case .compress: "Smaller PDF"
+        case .rotate: "Rotated PDF"
         }
     }
 
@@ -34,6 +35,7 @@ extension DropAction {
         case .convert(let format): format.name
         case .combine: "Merge"
         case .compress: "Compress"
+        case .rotate: "Rotate"
         }
     }
 
@@ -42,6 +44,7 @@ extension DropAction {
         case .convert(let format): "Convert to \(format.name)"
         case .combine: "Merge into one PDF"
         case .compress: "Compress PDF"
+        case .rotate: "Rotate PDF clockwise"
         }
     }
 }
