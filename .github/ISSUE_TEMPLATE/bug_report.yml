@@ -1,0 +1,43 @@
+name: Bug report
+description: Something doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Drag a scanned PDF\n2. Drop on DOCX\n3. ..."
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "26.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options: [Homebrew, Built from source]
+    validations:
+      required: true
+  - type: checkboxes
+    id: tcc
+    attributes:
+      label: Finder problems
+      options:
+        - label: I tried `tccutil reset AppleEvents com.local.tidy` and reopened the app
+  - type: textarea
+    id: log
+    attributes:
+      label: Relevant lines from ~/Library/Application Support/Tidy/history.log
+      description: Remove any file names you'd rather not share.
+      render: text
