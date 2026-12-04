@@ -6,15 +6,13 @@ let package = Package(
     platforms: [.macOS(.v26)],
     products: [
         .executable(name: "TidyApp", targets: ["Tidy"]),
-        .executable(name: "tidy", targets: ["TidyCLIExecutable"]),
+        .executable(name: "tidy", targets: ["tidy-cli"]),
     ],
     targets: [
         .target(name: "TidyCore", resources: [.copy("Web")]),
         .executableTarget(name: "Tidy", dependencies: ["TidyCore"]),
-        .target(name: "TidyCLI", dependencies: ["TidyCore"]),
-        .executableTarget(name: "TidyCLIExecutable", dependencies: ["TidyCLI"]),
+        .executableTarget(name: "tidy-cli", dependencies: ["TidyCore"]),
         .testTarget(name: "TidyCoreTests", dependencies: ["TidyCore"]),
-        .testTarget(name: "TidyCLITests", dependencies: ["TidyCLI", "TidyCore"]),
     ],
     swiftLanguageModes: [.v5]
 )

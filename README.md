@@ -93,11 +93,12 @@ From a source checkout, use SwiftPM to preview or organize a folder:
 ```sh
 swift run tidy plan ~/Downloads
 swift run tidy apply ~/Downloads
+swift run tidy apply ~/Downloads --yes
 swift run tidy undo ~/Downloads
 swift run tidy undo ~/Downloads --all
 ```
 
-`apply` records moves in the same journal as the app, so either one can undo them. The CLI cannot restore Finder view changes; undo those in the Tidy app.
+`apply` shows the planned moves and asks for confirmation (`y` to continue; anything else cancels without moving files). Pass `--yes` to skip the prompt. Moves use the same journal as the app, so either one can undo them. If an undo includes a Finder sort-in-place action, the CLI stops before changing files; undo that history from the Tidy app.
 
 ## ◢ DEPLOY
 

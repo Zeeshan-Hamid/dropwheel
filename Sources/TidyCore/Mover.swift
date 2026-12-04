@@ -27,6 +27,17 @@ public struct ViewState: Codable, Sendable, Equatable {
     }
 }
 
+public enum UndoError: LocalizedError, Equatable, Sendable {
+    case finderSortRequiresApp
+
+    public var errorDescription: String? {
+        switch self {
+        case .finderSortRequiresApp:
+            "This undo includes a Finder sort-in-place action.\nPlease undo this operation from the Tidy app."
+        }
+    }
+}
+
 /// Every run is remembered per folder until it is undone, and every action is also appended to history.log.
 public struct Mover: Sendable {
     struct Batch: Codable {
@@ -126,15 +137,20 @@ public struct Mover: Sendable {
     }
 
     /// Reverses the latest run in this folder, or with `all`, every run back to the original shape.
+    /// If selected history includes a view change, a restoration callback is required.
     @discardableResult
     public func undo(in folder: URL, all: Bool = false,
-                     restoreView: (ViewState) throws -> Void = { _ in }) throws -> Result {
+                     restoreView: ((ViewState) throws -> Void)? = nil) throws -> Result {
         let fm = FileManager.default
         var history = try load()
         var result = Result()
         let key = Self.key(folder)
         var mine = history.indices.filter { Self.key(URL(fileURLWithPath: history[$0].home)) == key }
         if !all { mine = Array(mine.suffix(1)) }
+
+        if restoreView == nil, mine.contains(where: { history[$0].view != nil }) {
+            throw UndoError.finderSortRequiresApp
+        }
 
         for index in mine.reversed() {  // newest first; indices below stay valid after removal
             var batch = history[index]
@@ -153,7 +169,7 @@ public struct Mover: Sendable {
                 }
             }
             if let view = batch.view {
-                try restoreView(view)
+                try restoreView?(view)
                 note("unsorted  \(batch.home)")
             }
             removeIfEmpty(batch.createdFolders)
