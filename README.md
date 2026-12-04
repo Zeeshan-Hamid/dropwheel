@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" alt="Dropwheel logo: a file in a glass folder" width="128"></p>
+
 <p align="center"><img src="docs/banner.svg" alt="Dropwheel: drag, aim, drop" width="100%"></p>
 
 <p align="center">
