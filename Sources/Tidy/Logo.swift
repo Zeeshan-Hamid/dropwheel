@@ -1,7 +1,7 @@
 import AppKit
 
 /// The Tidy mark: a file in a frosted-glass folder on a sunset tile. Drawn in a 100×100 box.
-/// The app icon (Resources/Tidy.icns) and docs/logo.png are rendered from this same drawing.
+/// The app icon (Resources/Tidy.icns) is rendered from this same drawing.
 enum Logo {
     static func menuBarIcon() -> NSImage {
         let image = NSImage(size: NSSize(width: 19, height: 19), flipped: false) { rect in
