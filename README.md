@@ -91,8 +91,6 @@ Every run is remembered per folder.
 
 ### Homebrew
 
-> Available once the `v1.0.0` release and the tap are published. Until then, build from source.
-
 ```sh
 brew tap zeeshan-hamid/tap
 brew trust --formula zeeshan-hamid/tap/dropwheel
