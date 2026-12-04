@@ -3,11 +3,47 @@ import TidyCore
 
 @MainActor @Observable
 final class WheelModel {
-    var targets: [Format] = []
+    var targets: [DropAction] = []
     var hit = WheelHit.outside
     var working = false
     var toast: String?
     var fileLabel = ""
+    /// A dragged PDF is a scan, so text slices will read it with OCR.
+    var scan = false
+
+    private func readsWithOCR(_ action: DropAction) -> Bool {
+        if scan, case .convert(let format) = action { return format.isText }
+        return false
+    }
+
+    func subtitle(_ action: DropAction) -> String { readsWithOCR(action) ? "Read with OCR" : action.family }
+    func spoken(_ action: DropAction) -> String { readsWithOCR(action) ? "\(action.spoken), read with OCR" : action.spoken }
+}
+
+extension DropAction {
+    var family: String {
+        switch self {
+        case .convert(let format): format.family
+        case .combine: "Into one PDF"
+        case .compress: "Smaller PDF"
+        }
+    }
+
+    var name: String {
+        switch self {
+        case .convert(let format): format.name
+        case .combine: "Merge"
+        case .compress: "Compress"
+        }
+    }
+
+    var spoken: String {
+        switch self {
+        case .convert(let format): "Convert to \(format.name)"
+        case .combine: "Merge into one PDF"
+        case .compress: "Compress PDF"
+        }
+    }
 }
 
 extension Format {
@@ -102,7 +138,7 @@ struct WheelView: View {
         return ZStack {
             Circle().fill(palette.paper.opacity(0.9)).frame(width: r * 2, height: r * 2)
                 .shadow(color: .black.opacity(0.45), radius: 10, y: 4)
-            ForEach(Array(model.targets.enumerated()), id: \.element) { index, format in
+            ForEach(Array(model.targets.enumerated()), id: \.element) { index, action in
                 let angle = Double(index) * step - 90
                 let on = selected == index
                 let radians = angle * .pi / 180
@@ -116,8 +152,8 @@ struct WheelView: View {
                         .stroke(.white.opacity(on ? 0.85 : 0.14), lineWidth: 1)
                     if on { Sector(start: start, end: end, inner: r - 3, outer: r + 5).fill(palette.sunset) }
                     VStack(spacing: 1) {
-                        ItemArt(format: format, lit: on)
-                        Text(format.label).font(.hud(14, .heavy)).tracking(0.8).foregroundStyle(on ? .white : palette.secondary)
+                        ItemArt(action: action, lit: on)
+                        Text(action.label).font(.hud(14, .heavy)).tracking(0.8).foregroundStyle(on ? .white : palette.secondary)
                     }
                     .offset(x: cos(radians) * mid, y: sin(radians) * mid)
                 }
@@ -136,7 +172,7 @@ struct WheelView: View {
             center
         }
         .accessibilityElement()
-        .accessibilityLabel(selected.map { "Convert to \(model.targets[$0].name)" } ?? "Convert or organize")
+        .accessibilityLabel(selected.map { model.spoken(model.targets[$0]) } ?? "Convert or organize")
     }
 
     private var center: some View {
@@ -147,7 +183,7 @@ struct WheelView: View {
             VStack(spacing: 1) {
                 Text((selected.map { model.targets[$0].name } ?? "Organize").uppercased())
                     .font(.hud(18, .heavy)).tracking(0.5).lineLimit(1).minimumScaleFactor(0.7)
-                Text(selected.map { model.targets[$0].family } ?? (on ? "Release to file it" : "Drop in center"))
+                Text(selected.map { model.subtitle(model.targets[$0]) } ?? (on ? "Release to file it" : "Drop in center"))
                     .font(.hud(12, .medium)).foregroundStyle(palette.secondary)
             }
             .frame(width: Wheel.hub * 2 - 24)

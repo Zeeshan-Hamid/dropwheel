@@ -63,14 +63,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if status != noErr { NSLog("Tidy: could not register ⌥⌘O (%d)", status) }
     }
 
-    /// `--folder <path>` opens the popover on a folder; `--wheel <file>` shows the wheel. For trying the UI.
+    /// `--folder <path>` opens the popover on a folder; `--wheel <file>…` shows the wheel. For trying the UI.
     private func preview() {
         let args = CommandLine.arguments
         guard args.count > 2 else { return }
-        let url = URL(fileURLWithPath: args[2])
+        let urls = args.dropFirst(2).map { URL(fileURLWithPath: $0) }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [self] in
-            if args[1] == "--folder" { popover.behavior = .applicationDefined; open(folder: url) }
-            if args[1] == "--wheel" { drops.show([url], preview: true) }
+            if args[1] == "--folder" { popover.behavior = .applicationDefined; open(folder: urls[0]) }
+            if args[1] == "--wheel" { drops.show(urls, preview: true) }
         }
     }
 }

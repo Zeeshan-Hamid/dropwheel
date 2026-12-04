@@ -30,7 +30,7 @@ flowchart LR
 - **Hit a slice** to convert. Your original is never modified.
 - **Hit the center** to file it into a category folder, right next to where it was.
 - **Drop on the menu-bar icon** to file it the same way.
-- **Drag a batch** and the wheel shows only the formats every file can become.
+- **Drag a batch** and the wheel shows only the formats every file can become, plus the PDF tools that fit.
 
 The interface is inspired by open-world game weapon wheels.
 
@@ -39,13 +39,24 @@ The interface is inspired by open-world game weapon wheels.
 | You drop | You can get |
 |---|---|
 | Images (PNG, JPEG, HEIC, TIFF, GIF, BMP) | PNG, JPEG, HEIC, TIFF, GIF, PDF |
-| PDF | DOCX, Markdown, TXT, PNG, JPEG |
+| PDF (scans too, via on-device OCR) | DOCX, Markdown, TXT, PNG, JPEG |
 | Documents (DOCX, DOC, RTF, ODT, HTML, TXT, Markdown) | PDF, DOCX, RTF, ODT, HTML, TXT |
 | Mermaid (`.mmd`, `.mermaid`) | PDF |
 | Video (MOV, MP4, M4V) | MP4, MOV, M4A |
 | Audio (M4A, MP3, WAV, AIFF, CAF) | M4A, WAV, AIFF |
 
 A file is never offered its own format. Markdown to PDF draws your `mermaid` blocks as diagrams and pulls in pictures from the document's own folder. Scripts and network loads from the document are blocked.
+
+## ◢ PDF TOOLS
+
+Extra slices that show up when they fit what you're dragging. Each one writes a new file and leaves the originals alone.
+
+| Slice | You drop | You get |
+|---|---|---|
+| **MERGE** | Two or more PDFs and/or images, in any mix | One PDF, `<first name> combined.pdf`, pages in file-name order (`scan 2` before `scan 10`) |
+| **SHRINK** | One or more PDFs | A smaller copy of each, `<name> compressed.pdf`, with images saved as screen-resolution JPEG |
+
+If a compressed copy wouldn't be smaller, it is thrown away and you're told so. A locked PDF stops a merge and nothing is left behind.
 
 ## ◢ CLEAN SWEEP
 
@@ -76,32 +87,57 @@ Every run is remembered per folder.
 
 ## ◢ DEPLOY
 
-You need **macOS 26** and **Xcode 26**.
+**You need:** an Apple Silicon Mac, **macOS 26**, **Xcode 26** and up-to-date Command Line Tools. The app is built on your own Mac and is currently named **Tidy.app**.
+
+### Homebrew
+
+> Available once the `v1.0.0` release and the tap are published. Until then, build from source.
+
+```sh
+brew tap zeeshan-hamid/tap
+brew trust --formula zeeshan-hamid/tap/dropwheel
+brew install dropwheel
+dropwheel
+```
+
+To show it in your Applications folder:
+
+```sh
+mkdir -p ~/Applications && ln -sfn "$(brew --prefix dropwheel)/Tidy.app" ~/Applications/Tidy.app
+```
+
+Update with `brew update && brew upgrade dropwheel`, then quit and reopen the app. Remove with `brew uninstall dropwheel`, and delete the `~/Applications/Tidy.app` link if you made one.
+
+### From source
 
 ```sh
 git clone https://github.com/Zeeshan-Hamid/dropwheel && cd dropwheel
 ./build.sh && open ~/Applications/Tidy.app
 ```
 
-Allow Finder automation when asked. If Finder access stops working after a rebuild:
+After pulling changes, run `./build.sh` again, then quit and reopen Tidy. A running copy keeps the old code.
 
-```sh
-tccutil reset AppleEvents com.local.tidy
-```
+### Troubleshooting
+
+- Allow Finder automation when asked.
+- Finder access stopped working after a rebuild or upgrade: `tccutil reset AppleEvents com.local.tidy`
+- Homebrew says your Command Line Tools are outdated: run `softwareupdate --list`, then `sudo softwareupdate --install "<Command Line Tools label>"`.
 
 ## ◢ STRAIGHT TALK
 
 - PDF to DOCX or Markdown **keeps text only**. No tables, images or columns.
 - PDF to PNG or JPEG exports **page 1 only**.
-- No OCR: a scanned PDF with no selectable text won't convert to text formats.
+- **SHRINK is lossy**: images are recompressed as JPEG at screen resolution, so print quality may drop. Text-only PDFs rarely shrink.
+- **MERGE** orders pages by file name, not the order you selected them in, and doesn't carry over bookmarks.
+- **Scanned PDFs are read with OCR** (Apple's on-device Vision) for TXT, Markdown and DOCX; the wheel labels a dragged scan with "text read with OCR". The result is plain text: no headings or layout. OCR runs only when the PDF has no selectable text at all, so a half-scanned PDF gives just its selectable part.
 - Markdown to DOCX, RTF, ODT, HTML or TXT handles inline formatting only. Use PDF for full layout.
-- Image conversion takes the first frame of an animated GIF. Several images become several PDFs.
+- Image conversion takes the first frame of an animated GIF.
 - You build it yourself. There is no notarized download.
 - Real mouse dragging and the hotkey **have not been tested automatically**.
 
 ## ◢ NEXT UP
 
-Planned, **not built yet**: previewing and skipping files, custom rules and ignore lists, side-by-side duplicate review, folder watching, a command line, and more PDF tools such as merge, compress and OCR. See the [roadmap](ROADMAP.md).
+Planned, **not built yet**: previewing and skipping files, custom rules and ignore lists, side-by-side duplicate review, folder watching, a command line and a searchable-PDF slice that adds a hidden text layer to scans.
 
 ## ◢ JOIN THE CREW
 

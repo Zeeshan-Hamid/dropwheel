@@ -1,9 +1,9 @@
 import SwiftUI
 import TidyCore
 
-/// Each format as a small isometric object, shaded by face like the cabinet.
+/// Each wheel action as a small isometric object, shaded by face like the cabinet.
 struct ItemArt: View {
-    let format: Format
+    let action: DropAction
     var lit = false
     private let palette = Palette()
 
@@ -12,18 +12,26 @@ struct ItemArt: View {
             context.translateBy(x: size.width / 2, y: size.height / 2)
             context.scaleBy(x: size.width / 56, y: size.width / 56)
             var pen = Pen(context: context, palette: palette, lit: lit)
-            switch format {
-            case .png, .jpeg, .heic, .tiff, .gif: photo(&pen)
-            case .pdf: bound(&pen)
-            case .docx, .md, .rtf, .odt: pages(&pen, pencil: true)
-            case .txt: pages(&pen, pencil: false)
-            case .html: browser(&pen)
-            case .mp4, .mov: reel(&pen)
-            case .m4a, .wav, .aiff: speaker(&pen)
+            switch action {
+            case .combine: merged(&pen)
+            case .compress: squeezed(&pen)
+            case .convert(let format): draw(format, &pen)
             }
         }
         .frame(width: 66, height: 60)
         .accessibilityHidden(true)
+    }
+
+    private func draw(_ format: Format, _ pen: inout Pen) {
+        switch format {
+        case .png, .jpeg, .heic, .tiff, .gif: photo(&pen)
+        case .pdf: bound(&pen)
+        case .docx, .md, .rtf, .odt: pages(&pen, pencil: true)
+        case .txt: pages(&pen, pencil: false)
+        case .html: browser(&pen)
+        case .mp4, .mov: reel(&pen)
+        case .m4a, .wav, .aiff: speaker(&pen)
+        }
     }
 
     private struct Pen {
@@ -127,5 +135,24 @@ struct ItemArt: View {
                 }, fill)
             }
         }
+    }
+
+    /// Three sheets fanned out, clamped by one clip into a single stack.
+    private func merged(_ p: inout Pen) {
+        for (i, o) in [(-7.0, -5.0), (0, 0), (7, 5)].enumerated() {
+            p.box(-11 + o.0, -14 + o.1, -9 + Double(i) * 4, 22, 28, 1.4)
+        }
+        p.box(-9, -16, 3, 18, 3, 3, top: p.palette.accent)
+        for y in [-8.0, -3, 2] { p.line(p.iso(-6, y, 4.4), p.iso(8, y, 4.4), p.palette.inside) }
+    }
+
+    /// A slim report pressed between two clamp plates, a screw bearing down.
+    private func squeezed(_ p: inout Pen) {
+        p.box(-16, -16, -13, 32, 32, 3)
+        p.box(-12, -13, -10, 24, 26, 3)
+        p.line(p.iso(-12, 13, -8.5), p.iso(12, 13, -8.5), p.palette.edge, 0.6)
+        p.box(-16, -16, -7, 32, 32, 3)
+        p.box(-2, -2, -4, 4, 4, 10, top: p.palette.accent)
+        p.box(-9, -2, 6, 18, 4, 2, top: p.palette.accent)
     }
 }

@@ -50,8 +50,10 @@ final class DropController {
         urls = files
         model.toast = nil
         model.hit = .outside
-        model.targets = Converter.targets(for: files)
-        model.fileLabel = files.count == 1 ? files[0].lastPathComponent : "\(files.count) files"
+        model.targets = Converter.actions(for: files)
+        model.scan = files.contains(where: Converter.isScan)
+        model.fileLabel = (files.count == 1 ? files[0].lastPathComponent : "\(files.count) files")
+            + (model.scan ? " · scan, text read with OCR" : "")
 
         let mouse = NSEvent.mouseLocation
         let screen = (NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main)?.visibleFrame ?? .zero
@@ -117,31 +119,27 @@ final class DropController {
     func dropped() -> Bool {
         let hit = model.hit
         let files = urls
-        let format: Format?
+        let action: DropAction?
         switch hit {
         case .outside: dismiss(); return false
-        case .center: format = nil
+        case .center: action = nil
         case .slice(let index):
             guard model.targets.indices.contains(index) else { dismiss(); return false }
-            format = model.targets[index]
+            action = model.targets[index]
         }
         watcher?.invalidate()
         model.working = true
         // Let the drag session finish before doing the work.
         Task {
             try? await Task.sleep(for: .milliseconds(80))
-            if let format { await convert(files, to: format) } else { organize(files) }
+            if let action { await perform(action, on: files) } else { organize(files) }
         }
         return true
     }
 
-    private func convert(_ files: [URL], to format: Format) async {
-        var made: [URL] = []
-        var problem: String?
-        for file in files {
-            do { made.append(try await Converter.convert(file, to: format)) }
-            catch { problem = error.localizedDescription }
-        }
+    private func perform(_ action: DropAction, on files: [URL]) async {
+        let (made, failure) = await Converter.perform(action, on: files)
+        let problem = failure?.localizedDescription
         if !made.isEmpty { NSWorkspace.shared.activateFileViewerSelecting(made) }
         let done = made.count == 1 ? "\(made[0].lastPathComponent) ready" : "\(made.count) files ready"
         finish(problem.map { made.isEmpty ? $0 : "\(done). Some failed: \($0)" } ?? done)

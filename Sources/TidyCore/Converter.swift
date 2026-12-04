@@ -9,6 +9,8 @@ public enum Format: String, CaseIterable, Sendable {
 
     public var label: String { rawValue.uppercased() }
     public var ext: String { self == .jpeg ? "jpg" : rawValue }
+    /// Text formats; from a scanned PDF these are made with OCR.
+    public var isText: Bool { [.txt, .md, .docx].contains(self) }
 }
 
 public enum Converter {
@@ -63,7 +65,7 @@ public enum Converter {
         do {
             switch kind {
             case .image: try await Task.detached { try image(source, format, output) }.value
-            case .pdf: try pdf(source, format, output)
+            case .pdf: try await pdf(source, format, output)
             case .document:
                 if ["md", "markdown"].contains(source.pathExtension.lowercased()) && format == .pdf {
                     let markdown = try String(contentsOf: source, encoding: .utf8)
@@ -83,11 +85,8 @@ public enum Converter {
 
     static func image(_ source: URL, _ format: Format, _ output: URL) throws {
         if format == .pdf {
-            guard let picture = NSImage(contentsOf: source), let page = PDFPage(image: picture) else {
-                throw Failure("Couldn't read that image")
-            }
             let doc = PDFDocument()
-            doc.insert(page, at: 0)
+            doc.insert(try page(image: source), at: 0)
             guard doc.write(to: output) else { throw Failure("Couldn't write the PDF") }
             return
         }
@@ -109,6 +108,13 @@ public enum Converter {
         guard CGImageDestinationFinalize(out) else { throw Failure("Couldn't write \(format.label)") }
     }
 
+    static func page(image source: URL) throws -> PDFPage {
+        guard let picture = NSImage(contentsOf: source), let page = PDFPage(image: picture) else {
+            throw Failure("Couldn't read that image")
+        }
+        return page
+    }
+
     static func onWhite(_ image: CGImage) throws -> CGImage {
         let rect = CGRect(x: 0, y: 0, width: image.width, height: image.height)
         guard let context = CGContext(data: nil, width: image.width, height: image.height, bitsPerComponent: 8,
@@ -124,9 +130,15 @@ public enum Converter {
     }
 
     @MainActor
-    static func pdf(_ source: URL, _ format: Format, _ output: URL) throws {
+    static func pdf(_ source: URL, _ format: Format, _ output: URL) async throws {
         guard let doc = PDFDocument(url: source), !doc.isLocked, let page = doc.page(at: 0) else {
             throw Failure("Couldn't open that PDF (locked or damaged)")
+        }
+        // shortcut: OCR only when the whole PDF has no text layer; a part-scanned PDF keeps just its selectable text.
+        if format.isText, isScan(doc) {
+            let text = try await OCR.text(source)
+            guard !text.isEmpty else { throw Failure("Couldn't find any text in this PDF, even by reading the pages") }
+            return try write(plain: text, as: format, to: output)
         }
         if format == .md || format == .docx {
             let text = PDFText.attributed(doc)
@@ -153,6 +165,28 @@ public enum Converter {
             throw Failure("Couldn't render the page")
         }
         try data.write(to: output)
+    }
+
+    /// True for a PDF with no selectable text on any page: TXT, Markdown and DOCX read it with OCR.
+    public static func isScan(_ url: URL) -> Bool {
+        guard kind(url.pathExtension) == .pdf, let doc = PDFDocument(url: url), !doc.isLocked else { return false }
+        return isScan(doc)
+    }
+
+    /// Stops at the first page with text, so ordinary PDFs answer after one page.
+    static func isScan(_ doc: PDFDocument) -> Bool {
+        !(0..<doc.pageCount).contains { doc.page(at: $0)?.string?.contains { !$0.isWhitespace } == true }
+    }
+
+    /// Plain text saved as TXT, Markdown (plain lines read fine as Markdown) or Word.
+    static func write(plain text: String, as format: Format, to output: URL) throws {
+        if format == .docx {
+            let styled = NSAttributedString(string: text, attributes: [.font: NSFont.systemFont(ofSize: 12)])
+            try styled.data(from: NSRange(location: 0, length: styled.length),
+                            documentAttributes: [.documentType: NSAttributedString.DocumentType.officeOpenXML]).write(to: output)
+        } else {
+            try text.write(to: output, atomically: true, encoding: .utf8)
+        }
     }
 
     @MainActor
