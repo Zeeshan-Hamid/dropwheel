@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 260" font-family="Helvetica Neue,Arial,sans-serif">
+<style>.s{fill:#221e30;animation:p 3s infinite}@keyframes p{0%,16%{fill:#ff4f8b}17%,100%{fill:#221e30}}
+.f{fill:#fff;font-size:14px;font-weight:700;text-anchor:middle}
+.t{animation:i 1s ease-out both}@keyframes i{from{opacity:0;transform:translateX(-24px)}}
+@media (prefers-reduced-motion:reduce){.s,.t{animation:none}}</style>
+<defs><linearGradient id="g"><stop stop-color="#7a4de8"/><stop offset=".5" stop-color="#e8457f"/><stop offset="1" stop-color="#f58a4b"/></linearGradient></defs>
+<rect width="840" height="260" rx="16" fill="#100e17"/>
+<g class="t"><text x="48" y="122" fill="#fff" font-size="68" font-weight="900" font-style="italic">DROPWHEEL</text>
+<rect x="50" y="140" width="400" height="5" fill="url(#g)"/><text x="50" y="182" fill="#ada7c0" font-size="19">Drag. Aim. Drop. Your files, sorted.</text></g>
+<g transform="translate(680 130)"><path class="s" style="animation-delay:0.0s" d="M-46.9 -88.3A100 100 0 0 1 46.9 -88.3L20.7 -38.8A44 44 0 0 0 -20.7 -38.8Z"/><text class="f" x="0" y="-67">PDF</text><path class="s" style="animation-delay:0.5s" d="M53.0 -84.8A100 100 0 0 1 99.9 -3.5L44.0 -1.5A44 44 0 0 0 23.3 -37.3Z"/><text class="f" x="62" y="-31">DOCX</text><path class="s" style="animation-delay:1.0s" d="M99.9 3.5A100 100 0 0 1 53.0 84.8L23.3 37.3A44 44 0 0 0 44.0 1.5Z"/><text class="f" x="62" y="41">PNG</text><path class="s" style="animation-delay:1.5s" d="M46.9 88.3A100 100 0 0 1 -46.9 88.3L-20.7 38.8A44 44 0 0 0 20.7 38.8Z"/><text class="f" x="0" y="77">MP4</text><path class="s" style="animation-delay:2.0s" d="M-53.0 84.8A100 100 0 0 1 -99.9 3.5L-44.0 1.5A44 44 0 0 0 -23.3 37.3Z"/><text class="f" x="-62" y="41">MD</text><path class="s" style="animation-delay:2.5s" d="M-99.9 -3.5A100 100 0 0 1 -53.0 -84.8L-23.3 -37.3A44 44 0 0 0 -44.0 -1.5Z"/><text class="f" x="-62" y="-31">M4A</text></g></svg>
